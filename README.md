@@ -10,6 +10,19 @@ Sistem pencatatan arus kas keuangan pribadi dengan AI konsultan
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Deploy for free with Render and Neon
+
+The `render.yaml` Blueprint configures a free Render web service in Singapore. Create a Neon Free PostgreSQL project in Singapore, then provide these values in the Render dashboard:
+
+- `APP_KEY`: output of `php artisan key:generate --show`, generated locally.
+- `APP_URL`: the HTTPS URL Render assigns to the service.
+- `DB_URL`: Neon's connection string with SSL enabled (`sslmode=require`).
+- `OPENROUTER_API_KEY`: optional; add it directly in Render if the AI consultant should be enabled.
+
+The container applies migrations and seeds master data at startup. Use a new, empty database; this setup does not copy data from the local MySQL database. Keep secrets in the provider dashboards, never in Git or `.env.example`.
+
+Free-tier caveats: Render sleeps after 15 minutes without traffic, so the first request can take about a minute to wake. Neon Free currently includes 1 GB of database storage and 100 compute-hours per project; its compute also scales to zero after inactivity.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

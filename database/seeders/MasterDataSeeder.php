@@ -1,24 +1,40 @@
 <?php
 
 namespace Database\Seeders;
+
+use App\Models\AccountType;
+use App\Models\TransactionType;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
-class MasterDataSeeder extends Seeder {
-    public function run() {
-        // 1. Account Types
-        DB::table('account_types')->insert([
-            ['name' => 'Rekening Utama', 'description' => 'Untuk menerima gaji', 'created_at' => now(), 'updated_at' => now()],
-            ['name' => 'Rekening Transaksi', 'description' => 'Untuk pengeluaran harian', 'created_at' => now(), 'updated_at' => now()],
-            ['name' => 'Tabungan', 'description' => 'Untuk menyimpan dana', 'created_at' => now(), 'updated_at' => now()],
-            ['name' => 'Dana Darurat', 'description' => 'Dana darurat', 'created_at' => now(), 'updated_at' => now()],
-        ]);
+class MasterDataSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $accountTypes = [
+            ['name' => 'Rekening Utama', 'description' => 'Untuk menerima gaji'],
+            ['name' => 'Rekening Transaksi', 'description' => 'Untuk pengeluaran harian'],
+            ['name' => 'Tabungan', 'description' => 'Untuk menyimpan dana'],
+            ['name' => 'Dana Darurat', 'description' => 'Dana darurat'],
+        ];
 
-        // 2. Transaction Types
-        DB::table('transaction_types')->insert([
-            ['name' => 'Pemasukan', 'code' => 'income', 'created_at' => now(), 'updated_at' => now()],
-            ['name' => 'Pengeluaran', 'code' => 'expense', 'created_at' => now(), 'updated_at' => now()],
-            ['name' => 'Transfer', 'code' => 'transfer', 'created_at' => now(), 'updated_at' => now()],
-        ]);
+        foreach ($accountTypes as $accountType) {
+            AccountType::firstOrCreate(
+                ['name' => $accountType['name']],
+                ['description' => $accountType['description']],
+            );
+        }
+
+        $transactionTypes = [
+            ['name' => 'Pemasukan', 'code' => 'income'],
+            ['name' => 'Pengeluaran', 'code' => 'expense'],
+            ['name' => 'Transfer', 'code' => 'transfer'],
+        ];
+
+        foreach ($transactionTypes as $transactionType) {
+            TransactionType::firstOrCreate(
+                ['code' => $transactionType['code']],
+                ['name' => $transactionType['name']],
+            );
+        }
     }
 }
