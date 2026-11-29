@@ -10,18 +10,55 @@ Sistem pencatatan arus kas keuangan pribadi dengan AI konsultan
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
-## Deploy for free with Render and Neon
+## Deploy for free with Alwaysdata
 
-The `render.yaml` Blueprint configures a free Render web service in Singapore. Create a Neon Free PostgreSQL project in Singapore, then provide these values in the Render dashboard:
+Alwaysdata Free supports personal projects without a credit card or time limit. Its published limits are 1 GB disk, 256 MB RAM, 1/4 CPU, and three days of backups. It provides PHP 8.3, SSH, Composer, and managed MariaDB/MySQL, which matches this application's MySQL configuration. See the [Free plan](https://www.alwaysdata.com/en/offers/), [PHP documentation](https://help.alwaysdata.com/en/web-hosting/languages/php/), and [database documentation](https://help.alwaysdata.com/en/web-hosting/databases/).
 
-- `APP_KEY`: output of `php artisan key:generate --show`, generated locally.
-- `APP_URL`: the HTTPS URL Render assigns to the service.
-- `DB_URL`: Neon's connection string with SSL enabled (`sslmode=require`).
-- `OPENROUTER_API_KEY`: optional; add it directly in Render if the AI consultant should be enabled.
+### First deployment
 
-The container applies migrations and seeds master data at startup. Use a new, empty database; this setup does not copy data from the local MySQL database. Keep secrets in the provider dashboards, never in Git or `.env.example`.
+1. Use a PHP 8.x version allowed by `composer.json` and Node.js 22 or later. The current Alwaysdata Free subscription was verified with PHP 8.5 and Node.js 24.
+2. Create a MariaDB/MySQL database and user in **Databases > MySQL**. Keep the assigned database name, username, and password private.
+3. Use an SSH user for the account (the default user is sufficient), connect, and clone this public repository:
 
-Free-tier caveats: Render sleeps after 15 minutes without traffic, so the first request can take about a minute to wake. Neon Free currently includes 1 GB of database storage and 100 compute-hours per project; its compute also scales to zero after inactivity.
+   ```sh
+   git clone https://github.com/sews1/FinPredict.git finpredict
+   cd ~/finpredict
+   cp .env.example .env
+   composer install --no-dev --optimize-autoloader --no-interaction
+   npm ci
+   npm run build
+   ```
+
+4. Edit `.env` on the server with the production URL and database credentials:
+
+   ```dotenv
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://<account>.alwaysdata.net
+   DB_CONNECTION=mysql
+   DB_HOST=mysql-<account>.alwaysdata.net
+   DB_PORT=3306
+   DB_DATABASE=<database>
+   DB_USERNAME=<database-user>
+   DB_PASSWORD=<database-password>
+   SESSION_SECURE_COOKIE=true
+   ```
+
+   Keep `OPENROUTER_API_KEY` empty unless the AI consultant is needed; if enabling it, use a newly issued key and enter it only on the server.
+5. Generate an application key and initialize the empty database:
+
+   ```sh
+   php artisan key:generate
+   php artisan migrate --seed --force
+   php artisan storage:link
+   php artisan optimize
+   ```
+
+6. In **Web > Sites**, edit the existing PHP site or add a free `alwaysdata.net` address. Set its root directory to `/home/<account>/finpredict/public` and enable SSL before using the HTTPS URL. The site's document root must be Laravel's `public` directory, not the repository root.
+
+The database connection host is `mysql-<account>.alwaysdata.net` on port `3306`; use the exact database name and user shown in the Alwaysdata panel. The cloud database starts empty: local MySQL data is not copied. `.env` is excluded from Git; never put production credentials in `.env.example`.
+
+The repository still contains the earlier Render Blueprint files, but no Render service or Neon database was created. Render's dashboard requested card verification, so use the Alwaysdata steps above for this cardless deployment.
 
 ## About Laravel
 
