@@ -1,0 +1,269 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">Pusat kendali keuangan</p>
+                <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">Dashboard</h1>
+                <p class="mt-1.5 text-sm text-slate-500">Pantau arus kas dan kondisi keuangan Anda dalam satu tampilan.</p>
+            </div>
+            <a href="{{ route('transactions.create') }}" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/15 transition hover:-translate-y-0.5 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                    <path d="M12 5v14m-7-7h14" stroke-linecap="round" stroke-width="2" />
+                </svg>
+                Catat transaksi
+            </a>
+        </div>
+    </x-slot>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <div class="bg-slate-50 py-7 sm:py-9">
+        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+            <section aria-label="Ringkasan keuangan" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <article class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 p-5 text-white shadow-lg shadow-indigo-900/10">
+                    <div class="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10"></div>
+                    <div class="relative flex items-center justify-between gap-3">
+                        <p class="text-sm font-semibold text-indigo-100">Total saldo</p>
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                <path d="M3.75 7.5h16.5v11.25H3.75zM3.75 10.5h16.5M7.5 15h3" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" />
+                            </svg>
+                        </span>
+                    </div>
+                    <p class="relative mt-5 text-2xl font-extrabold tracking-tight sm:text-3xl">Rp {{ number_format($totalBalance, 0, ',', '.') }}</p>
+                    <p class="relative mt-1 text-xs font-medium text-indigo-100">Dari seluruh rekening aktif</p>
+                </article>
+
+                <article class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="text-sm font-semibold text-slate-500">Pemasukan bulan ini</p>
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                <path d="M12 19V5m-6 6 6-6 6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+                            </svg>
+                        </span>
+                    </div>
+                    <p class="mt-5 text-2xl font-extrabold tracking-tight text-emerald-700 sm:text-3xl">Rp {{ number_format($incomeThisMonth, 0, ',', '.') }}</p>
+                    <p class="mt-1 text-xs font-medium text-slate-400">Akumulasi pemasukan tercatat</p>
+                </article>
+
+                <article class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="text-sm font-semibold text-slate-500">Pengeluaran bulan ini</p>
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                <path d="M12 5v14m6-6-6 6-6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+                            </svg>
+                        </span>
+                    </div>
+                    <p class="mt-5 text-2xl font-extrabold tracking-tight text-rose-600 sm:text-3xl">Rp {{ number_format($expenseThisMonth, 0, ',', '.') }}</p>
+                    <p class="mt-1 text-xs font-medium text-slate-400">Akumulasi pengeluaran tercatat</p>
+                </article>
+
+                <article class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="text-sm font-semibold text-slate-500">Prediksi saldo akhir bulan</p>
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                <path d="M4 18.5 9 13l3.5 3.5L20 8m-5 0h5v5" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+                            </svg>
+                        </span>
+                    </div>
+                    <p class="mt-5 text-2xl font-extrabold tracking-tight sm:text-3xl {{ $prediction['predicted_end_balance'] < 0 ? 'text-rose-600' : 'text-slate-900' }}">
+                        Rp {{ number_format($prediction['predicted_end_balance'], 0, ',', '.') }}
+                    </p>
+                    <a href="{{ route('predictions.index') }}" class="mt-1 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 transition hover:text-indigo-800">
+                        Lihat rincian prediksi
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                            <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+                        </svg>
+                    </a>
+                </article>
+            </section>
+
+            <div class="grid gap-6 lg:grid-cols-3">
+                <section class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2" aria-labelledby="cash-flow-heading">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div>
+                            <h2 id="cash-flow-heading" class="text-lg font-extrabold tracking-tight text-slate-900">Tren arus kas</h2>
+                            <p class="mt-1 text-sm text-slate-500">Perbandingan pemasukan dan pengeluaran selama enam bulan.</p>
+                        </div>
+                        <span class="inline-flex w-fit items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
+                            <span class="h-2 w-2 rounded-full bg-indigo-500"></span>
+                            6 bulan terakhir
+                        </span>
+                    </div>
+                    <div class="relative mt-6 h-72 w-full sm:h-80">
+                        <canvas id="cashFlowChart" role="img" aria-label="Grafik pemasukan dan pengeluaran enam bulan terakhir"></canvas>
+                    </div>
+                </section>
+
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                    <article class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-500">Total tabungan</p>
+                            <p class="mt-2 text-xl font-extrabold tracking-tight text-slate-900">Rp {{ number_format($totalSavings, 0, ',', '.') }}</p>
+                            <p class="mt-1 text-xs text-slate-400">Dana yang terkumpul</p>
+                        </div>
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                <path d="M12 3.75v16.5m5.25-12.75c0-1.24-2.35-2.25-5.25-2.25S6.75 6.26 6.75 7.5 9.1 9.75 12 9.75s5.25 1.01 5.25 2.25-2.35 2.25-5.25 2.25-5.25 1.01-5.25 2.25S9.1 18.75 12 18.75s5.25-1.01 5.25-2.25" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" />
+                            </svg>
+                        </span>
+                    </article>
+
+                    <article class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-500">Sisa utang aktif</p>
+                            <p class="mt-2 text-xl font-extrabold tracking-tight text-rose-600">Rp {{ number_format($totalDebt, 0, ',', '.') }}</p>
+                            <p class="mt-1 text-xs text-slate-400">Total kewajiban tersisa</p>
+                        </div>
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                <path d="M3.75 6.75h16.5v11.5H3.75zM3.75 10.5h16.5M7.5 15h3" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" />
+                            </svg>
+                        </span>
+                    </article>
+
+                    <article class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950 p-5 text-white shadow-lg shadow-slate-900/10">
+                        <div class="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-indigo-400/10"></div>
+                        <div class="relative">
+                            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-indigo-200">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                    <path d="M12 3.75v16.5m8.25-8.25H3.75" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+                                </svg>
+                            </span>
+                            <h2 class="mt-4 text-base font-bold">Jaga catatan tetap rutin</h2>
+                            <p class="mt-1.5 text-sm leading-6 text-slate-300">Catat transaksi agar ringkasan dan proyeksi keuangan lebih mencerminkan aktivitas Anda.</p>
+                            <a href="{{ route('transactions.create') }}" class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-indigo-200 transition hover:text-white">
+                                Tambah transaksi
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                    <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+                                </svg>
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chartCanvas = document.getElementById('cashFlowChart');
+        const chartContext = chartCanvas.getContext('2d');
+        const incomeGradient = chartContext.createLinearGradient(0, 0, 0, 320);
+        incomeGradient.addColorStop(0, 'rgba(79, 70, 229, 0.18)');
+        incomeGradient.addColorStop(1, 'rgba(79, 70, 229, 0)');
+        const expenseGradient = chartContext.createLinearGradient(0, 0, 0, 320);
+        expenseGradient.addColorStop(0, 'rgba(244, 63, 94, 0.13)');
+        expenseGradient.addColorStop(1, 'rgba(244, 63, 94, 0)');
+
+        new Chart(chartContext, {
+            type: 'line',
+            data: {
+                labels: @json($chartLabels),
+                datasets: [
+                    {
+                        label: 'Pemasukan',
+                        data: @json($chartIncome),
+                        borderColor: '#4f46e5',
+                        backgroundColor: incomeGradient,
+                        borderWidth: 2.5,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        pointBackgroundColor: '#4f46e5',
+                        tension: 0.35,
+                        fill: true,
+                    },
+                    {
+                        label: 'Pengeluaran',
+                        data: @json($chartExpense),
+                        borderColor: '#f43f5e',
+                        backgroundColor: expenseGradient,
+                        borderWidth: 2.5,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        pointBackgroundColor: '#f43f5e',
+                        tension: 0.35,
+                        fill: true,
+                    },
+                ],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index',
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            boxWidth: 7,
+                            padding: 20,
+                            color: '#64748b',
+                            font: {
+                                family: 'Figtree, sans-serif',
+                                size: 12,
+                                weight: '600',
+                            },
+                        },
+                    },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        padding: 12,
+                        cornerRadius: 10,
+                        callbacks: {
+                            label(context) {
+                                const amount = new Intl.NumberFormat('id-ID', {
+                                    style: 'currency',
+                                    currency: 'IDR',
+                                    maximumFractionDigits: 0,
+                                }).format(context.parsed.y);
+
+                                return `${context.dataset.label}: ${amount}`;
+                            },
+                        },
+                    },
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false,
+                        },
+                        ticks: {
+                            color: '#94a3b8',
+                            font: {
+                                family: 'Figtree, sans-serif',
+                                size: 11,
+                            },
+                        },
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(148, 163, 184, 0.16)',
+                            drawBorder: false,
+                        },
+                        ticks: {
+                            color: '#94a3b8',
+                            font: {
+                                family: 'Figtree, sans-serif',
+                                size: 11,
+                            },
+                            callback(value) {
+                                return `Rp ${new Intl.NumberFormat('id-ID', {
+                                    notation: 'compact',
+                                    maximumFractionDigits: 1,
+                                }).format(value)}`;
+                            },
+                        },
+                    },
+                },
+            },
+        });
+    </script>
+</x-app-layout>
