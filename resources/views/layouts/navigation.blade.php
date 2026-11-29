@@ -13,6 +13,12 @@
             'paths' => ['M7 3.75h7l5 5V20a.75.75 0 0 1-.75.75h-11.5A.75.75 0 0 1 6 20V4.5a.75.75 0 0 1 .75-.75Z', 'M14 3.75V9h5', 'M9 13h6', 'M9 16.5h6'],
         ],
         [
+            'label' => 'Kategori',
+            'route' => 'categories.index',
+            'active' => 'categories.*',
+            'paths' => ['M3.75 12V4.75h7.5L20.25 13.75l-6.5 6.5L3.75 12Z', 'M8.25 8.5h.01'],
+        ],
+        [
             'label' => 'Laporan',
             'route' => 'reports.index',
             'active' => 'reports.*',

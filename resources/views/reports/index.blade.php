@@ -85,6 +85,39 @@
                 </article>
             </section>
 
+            <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm" aria-labelledby="category-summary-heading">
+                <div class="flex flex-col gap-2 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                    <div>
+                        <h2 id="category-summary-heading" class="text-lg font-extrabold tracking-tight text-slate-900">Statistik per kategori</h2>
+                        <p class="mt-1 text-sm text-slate-500">Jumlah transaksi dan total nominal pada periode yang dipilih.</p>
+                    </div>
+                    <span class="inline-flex w-fit items-center rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">
+                        {{ $categoryStats->count() }} kategori
+                    </span>
+                </div>
+                <div class="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                    @forelse ($categoryStats as $stat)
+                        @php($isIncome = $stat->transactionType->code === 'income')
+                        <article class="rounded-xl border border-slate-200 p-4">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold {{ $isIncome ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">
+                                        {{ $isIncome ? 'Pemasukan' : 'Pengeluaran' }}
+                                    </span>
+                                    <h3 class="mt-2 truncate text-sm font-extrabold text-slate-900">{{ $stat->category?->name ?? 'Tanpa kategori' }}</h3>
+                                    <p class="mt-1 text-xs text-slate-500">{{ $stat->transaction_count }} transaksi</p>
+                                </div>
+                                <p class="shrink-0 text-right text-sm font-extrabold {{ $isIncome ? 'text-emerald-700' : 'text-rose-600' }}">
+                                    Rp {{ number_format($stat->total_amount, 0, ',', '.') }}
+                                </p>
+                            </div>
+                        </article>
+                    @empty
+                        <p class="px-2 py-8 text-center text-sm text-slate-500 sm:col-span-2 lg:col-span-3">Belum ada transaksi berkategori pada periode ini.</p>
+                    @endforelse
+                </div>
+            </section>
+
             <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm" aria-labelledby="report-list-heading">
                 <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <div>

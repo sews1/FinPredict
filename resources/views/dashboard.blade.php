@@ -145,6 +145,53 @@
                     </article>
                 </div>
             </div>
+
+            <section class="space-y-4" aria-labelledby="dashboard-category-heading">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">Rincian bulan ini</p>
+                        <h2 id="dashboard-category-heading" class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">Arus kas per kategori</h2>
+                        <p class="mt-1 text-sm text-slate-500">Jumlah transaksi dan nominal pada setiap kategori bulan berjalan.</p>
+                    </div>
+                    <a href="{{ route('categories.index') }}" class="inline-flex w-fit items-center gap-2 text-sm font-bold text-indigo-600 transition hover:text-indigo-800">
+                        Kelola kategori
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                            <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+                        </svg>
+                    </a>
+                </div>
+
+                <div class="grid gap-5 lg:grid-cols-2">
+                    @foreach ([
+                        ['label' => 'Pemasukan', 'stats' => $incomeCategoryStats, 'type' => 'income'],
+                        ['label' => 'Pengeluaran', 'stats' => $expenseCategoryStats, 'type' => 'expense'],
+                    ] as $group)
+                        <article class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                            <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                                <h3 class="font-extrabold text-slate-900">{{ $group['label'] }} per kategori</h3>
+                                <span class="rounded-full px-2.5 py-1 text-xs font-bold {{ $group['type'] === 'income' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">
+                                    {{ $group['stats']->count() }} kategori
+                                </span>
+                            </div>
+                            <div class="divide-y divide-slate-100 px-5">
+                                @forelse ($group['stats'] as $stat)
+                                    <div class="flex items-center justify-between gap-4 py-4">
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-bold text-slate-900">{{ $stat->category?->name ?? 'Tanpa kategori' }}</p>
+                                            <p class="mt-1 text-xs text-slate-500">{{ $stat->transaction_count }} transaksi</p>
+                                        </div>
+                                        <p class="shrink-0 text-right text-sm font-extrabold {{ $group['type'] === 'income' ? 'text-emerald-700' : 'text-rose-600' }}">
+                                            Rp {{ number_format($stat->total_amount, 0, ',', '.') }}
+                                        </p>
+                                    </div>
+                                @empty
+                                    <p class="py-8 text-center text-sm text-slate-500">Belum ada transaksi {{ strtolower($group['label']) }} bulan ini.</p>
+                                @endforelse
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
         </div>
     </div>
 

@@ -8,6 +8,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
@@ -15,6 +16,23 @@ use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
+    private const DEFAULT_CATEGORIES = [
+        'income' => ['Gaji', 'Bonus', 'Investasi', 'Hadiah', 'Lainnya'],
+        'expense' => [
+            'Makanan & Minuman',
+            'Transportasi',
+            'Tagihan',
+            'Belanja',
+            'Kesehatan',
+            'Pendidikan',
+            'Hiburan',
+            'Tabungan/Investasi',
+            'Target Keuangan',
+            'Cicilan & Utang',
+            'Lainnya',
+        ],
+    ];
+
     /**
      * Display the registration view.
      */
@@ -30,17 +48,30 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
+        $user = DB::transaction(function () use ($validated): User {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+            ]);
+
+            foreach (self::DEFAULT_CATEGORIES as $type => $names) {
+                foreach ($names as $name) {
+                    $user->categories()->create([
+                        'name' => $name,
+                        'type' => $type,
+                    ]);
+                }
+            }
+
+            return $user;
+        });
 
         event(new Registered($user));
 

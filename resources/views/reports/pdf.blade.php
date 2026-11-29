@@ -54,6 +54,33 @@
             </tr>
         </table>
 
+        <h2>Statistik per Kategori</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Kategori</th>
+                    <th>Jenis</th>
+                    <th class="text-center">Jumlah Transaksi</th>
+                    <th class="text-right">Total Nominal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($categoryStats as $stat)
+                    @php($isIncome = $stat->transactionType->code === 'income')
+                    <tr>
+                        <td>{{ $stat->category?->name ?? 'Tanpa kategori' }}</td>
+                        <td class="{{ $isIncome ? 'income' : 'expense' }}">{{ $isIncome ? 'Pemasukan' : 'Pengeluaran' }}</td>
+                        <td class="text-center">{{ $stat->transaction_count }}</td>
+                        <td class="text-right amount {{ $isIncome ? 'income' : 'expense' }}">Rp {{ number_format($stat->total_amount, 0, ',', '.') }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="4" class="empty">Belum ada transaksi berkategori pada periode ini.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+
         <table>
             <thead>
                 <tr>

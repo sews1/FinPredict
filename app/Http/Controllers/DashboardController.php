@@ -3,38 +3,50 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
-use App\Models\Transaction;
-use App\Models\Saving;
 use App\Models\Debt;
+use App\Models\Saving;
+use App\Models\Transaction;
 use App\Services\PredictionService;
+use App\Services\TransactionCategorySummary;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Contracts\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(PredictionService $predictionService)
+    public function index(PredictionService $predictionService, TransactionCategorySummary $categorySummary): View
     {
         $userId = auth()->id();
         $now = Carbon::now();
 
         // 1. Ringkasan Data
         $totalBalance = Account::where('user_id', $userId)->where('is_active', true)->sum('current_balance');
-        
+
         $incomeThisMonth = Transaction::where('user_id', $userId)
-            ->whereHas('transactionType', fn($q) => $q->where('code', 'income'))
+            ->whereHas('transactionType', fn ($q) => $q->where('code', 'income'))
             ->whereMonth('date', $now->month)
             ->whereYear('date', $now->year)
             ->sum('amount');
 
         $expenseThisMonth = Transaction::where('user_id', $userId)
-            ->whereHas('transactionType', fn($q) => $q->where('code', 'expense'))
+            ->whereHas('transactionType', fn ($q) => $q->where('code', 'expense'))
             ->whereMonth('date', $now->month)
             ->whereYear('date', $now->year)
             ->sum('amount');
 
         $totalSavings = Saving::where('user_id', $userId)->sum('current_amount');
         $totalDebt = Debt::where('user_id', $userId)->where('status', 'active')->sum('remaining_amount');
+
+        $categoryStats = $categorySummary->forPeriod(
+            (int) $userId,
+            $now->copy()->startOfMonth()->toDateString(),
+            $now->copy()->endOfMonth()->toDateString(),
+        );
+        $incomeCategoryStats = $categoryStats
+            ->filter(fn (Transaction $transaction): bool => $transaction->transactionType->code === 'income')
+            ->values();
+        $expenseCategoryStats = $categoryStats
+            ->filter(fn (Transaction $transaction): bool => $transaction->transactionType->code === 'expense')
+            ->values();
 
         // 2. Data Grafik (6 Bulan Terakhir)
         $chartLabels = [];
@@ -46,13 +58,13 @@ class DashboardController extends Controller
             $chartLabels[] = $month->format('M Y');
 
             $chartIncome[] = Transaction::where('user_id', $userId)
-                ->whereHas('transactionType', fn($q) => $q->where('code', 'income'))
+                ->whereHas('transactionType', fn ($q) => $q->where('code', 'income'))
                 ->whereMonth('date', $month->month)
                 ->whereYear('date', $month->year)
                 ->sum('amount');
 
             $chartExpense[] = Transaction::where('user_id', $userId)
-                ->whereHas('transactionType', fn($q) => $q->where('code', 'expense'))
+                ->whereHas('transactionType', fn ($q) => $q->where('code', 'expense'))
                 ->whereMonth('date', $month->month)
                 ->whereYear('date', $month->year)
                 ->sum('amount');
@@ -62,8 +74,9 @@ class DashboardController extends Controller
         $prediction = $predictionService->predictEndOfMonth();
 
         return view('dashboard', compact(
-            'totalBalance', 'incomeThisMonth', 'expenseThisMonth', 
-            'totalSavings', 'totalDebt', 'chartLabels', 'chartIncome', 'chartExpense', 'prediction'
+            'totalBalance', 'incomeThisMonth', 'expenseThisMonth',
+            'totalSavings', 'totalDebt', 'chartLabels', 'chartIncome', 'chartExpense',
+            'incomeCategoryStats', 'expenseCategoryStats', 'prediction'
         ));
     }
 }
