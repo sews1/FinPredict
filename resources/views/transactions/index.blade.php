@@ -59,7 +59,7 @@
                                     <p class="mt-1 text-xs text-slate-500">{{ \Carbon\Carbon::parse($trx->date)->format('d M Y') }} <span class="px-1 text-slate-300">â€¢</span> {{ $trx->category->name ?? 'Tanpa kategori' }}</p>
                                 </div>
                                 <p class="shrink-0 text-right text-sm font-extrabold {{ $isIncome ? 'text-emerald-700' : 'text-rose-600' }}">
-                                    {{ $isIncome ? '+' : 'âˆ’' }} @money($trx->amount)
+                                    @money($trx->amount)
                                 </p>
                             </div>
                             <div class="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
@@ -125,7 +125,7 @@
                                         </span>
                                     </td>
                                     <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-extrabold {{ $isIncome ? 'text-emerald-700' : 'text-rose-600' }}">
-                                        {{ $isIncome ? '+' : 'âˆ’' }} @money($trx->amount)
+                                        @money($trx->amount)
                                     </td>
                                     <td class="whitespace-nowrap px-6 py-4">
                                         <div class="flex items-center justify-end gap-2">
