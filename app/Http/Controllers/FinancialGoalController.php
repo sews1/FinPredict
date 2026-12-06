@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Http\Controllers;
 
-use App\Models\FinancialGoal;
 use App\Models\Account;
+use App\Models\FinancialGoal;
 use App\Services\SavingsService;
 use Illuminate\Http\Request;
 
@@ -34,6 +35,43 @@ class FinancialGoalController extends Controller
         FinancialGoal::create($validated);
 
         return redirect()->route('goals.index')->with('success', 'Target Keuangan berhasil dibuat.');
+    }
+
+    public function edit(FinancialGoal $goal)
+    {
+        $this->authorizeGoal($goal);
+
+        return view('goals.edit', compact('goal'));
+    }
+
+    public function update(Request $request, FinancialGoal $goal)
+    {
+        $this->authorizeGoal($goal);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'target_amount' => 'required|numeric|min:1',
+            'deadline' => 'required|date',
+            'priority' => 'required|in:high,medium,low',
+        ]);
+
+        $goal->update($validated);
+
+        return redirect()->route('goals.index')->with('success', 'Target keuangan berhasil diperbarui.');
+    }
+
+    public function destroy(FinancialGoal $goal)
+    {
+        $this->authorizeGoal($goal);
+
+        $goal->delete();
+
+        return redirect()->route('goals.index')->with('success', 'Target keuangan berhasil dihapus. Kontribusi yang sudah tercatat tetap tersimpan di riwayat transaksi.');
+    }
+
+    private function authorizeGoal(FinancialGoal $goal): void
+    {
+        abort_if($goal->user_id !== auth()->id(), 404);
     }
 
     public function contribute(Request $request, SavingsService $service)

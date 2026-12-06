@@ -53,7 +53,7 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="relative mt-5 text-2xl font-extrabold tracking-tight">Rp {{ number_format($totalGoalSaved, 0, ',', '.') }}</p>
+                    <p class="relative mt-5 text-2xl font-extrabold tracking-tight">@money($totalGoalSaved)</p>
                 </article>
 
                 <article class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
@@ -67,7 +67,7 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="mt-5 text-2xl font-extrabold tracking-tight text-slate-900">Rp {{ number_format($totalGoalTarget, 0, ',', '.') }}</p>
+                    <p class="mt-5 text-2xl font-extrabold tracking-tight text-slate-900">@money($totalGoalTarget)</p>
                 </article>
 
                 <article class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
@@ -132,14 +132,30 @@
                                             </span>
                                         </div>
                                     </div>
+                                    <div class="flex shrink-0 items-center gap-2">
+                                        <a href="{{ route('goals.edit', $goal) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-indigo-100 bg-indigo-50 text-indigo-600 transition hover:border-indigo-200 hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" aria-label="Ubah {{ $goal->name }}" title="Ubah target">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                                <path d="m15.25 5.25 3.5 3.5M4.5 19.5l4.25-.9L19 8.35a2.47 2.47 0 0 0-3.5-3.5L5.25 15.1l-.75 4.4Z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+                                            </svg>
+                                        </a>
+                                        <form action="{{ route('goals.destroy', $goal) }}" method="POST" class="js-confirm-delete" data-confirm-title="Hapus target keuangan?" data-confirm-message="Target {{ $goal->name }} akan dihapus. Kontribusi yang sudah tercatat tetap tersimpan di riwayat transaksi.">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" aria-label="Hapus {{ $goal->name }}" title="Hapus target" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-rose-100 bg-rose-50 text-rose-600 transition hover:border-rose-200 hover:bg-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2">
+                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                                    <path d="M4.75 7.25h14.5m-9.5 0V5.5A1.75 1.75 0 0 1 11.5 3.75h1A1.75 1.75 0 0 1 14.25 5.5v1.75m-7.5 0 .65 12a1.75 1.75 0 0 0 1.75 1.65h5.7a1.75 1.75 0 0 0 1.75-1.65l.65-12M10 10.75v6m4-6v6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" />
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </div>
 
                                 <div class="mt-5 flex items-end justify-between gap-3">
                                     <div>
                                         <p class="text-xs font-semibold text-slate-500">Terkumpul</p>
-                                        <p class="mt-1 text-xl font-extrabold tracking-tight text-emerald-700">Rp {{ number_format($goal->current_amount, 0, ',', '.') }}</p>
+                                        <p class="mt-1 text-xl font-extrabold tracking-tight text-emerald-700">@money($goal->current_amount)</p>
                                     </div>
-                                    <p class="text-right text-xs font-semibold text-slate-500">Target<br><span class="text-sm text-slate-700">Rp {{ number_format($goal->target_amount, 0, ',', '.') }}</span></p>
+                                    <p class="text-right text-xs font-semibold text-slate-500">Target<br><span class="text-sm text-slate-700">@money($goal->target_amount)</span></p>
                                 </div>
 
                                 <div class="mt-4">
@@ -159,7 +175,7 @@
                                     </svg>
                                     <span>Deadline {{ $goal->deadline->translatedFormat('d M Y') }}</span>
                                     @if (! $isCompleted)
-                                        <span class="{{ $daysRemaining < 0 ? 'text-rose-600' : 'text-slate-400' }}">• {{ $daysRemaining < 0 ? abs($daysRemaining) . ' hari terlambat' : $daysRemaining . ' hari tersisa' }}</span>
+                                        <span class="{{ $daysRemaining < 0 ? 'text-rose-600' : 'text-slate-400' }}">â€¢ {{ $daysRemaining < 0 ? abs($daysRemaining) . ' hari terlambat' : $daysRemaining . ' hari tersisa' }}</span>
                                     @endif
                                 </div>
                             </div>
@@ -174,7 +190,7 @@
                                         <select id="account_id_{{ $goal->id }}" name="account_id" class="mt-2 block w-full rounded-xl border-slate-300 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
                                             <option value="">Pilih rekening</option>
                                             @foreach ($accounts as $account)
-                                                <option value="{{ $account->id }}">{{ $account->name }} — Rp {{ number_format($account->current_balance, 0, ',', '.') }}</option>
+                                                <option value="{{ $account->id }}">{{ $account->name }} â€” Rp {{ number_format($account->current_balance, 0, ',', '.') }}</option>
                                             @endforeach
                                         </select>
                                     </div>

@@ -11,6 +11,11 @@ class PredictionService
 {
     /**
      * Memprediksi kondisi keuangan akhir bulan berjalan.
+     *
+     * Logika:
+     * - Saldo saat ini sudah mencerminkan semua transaksi yang terjadi (pemasukan & pengeluaran sudah masuk).
+     * - Yang diprediksi adalah: pemasukan dan pengeluaran yang BELUM terjadi (sisa bulan ini).
+     * - Prediksi saldo akhir = saldo saat ini + estimasi pemasukan sisa bulan + estimasi pengeluaran sisa bulan.
      */
     public function predictEndOfMonth(): array
     {
@@ -19,58 +24,77 @@ class PredictionService
         $startOfMonth = $now->copy()->startOfMonth();
         $endOfMonth = $now->copy()->endOfMonth();
 
-        // 1. Saldo Saat Ini (Aktual)
+        // 1. Saldo saat ini (sudah mencerminkan semua transaksi yang tercatat)
         $currentBalance = Account::where('user_id', $userId)->where('is_active', true)->sum('current_balance');
 
-        // 2. Estimasi Pemasukan (Rata-rata 3 bulan terakhir)
-        $avgIncome = Transaction::where('user_id', $userId)
-            ->whereHas('transactionType', fn ($query) => $query->where('code', 'income'))
-            ->where('date', '>=', $now->copy()->subMonths(3)->startOfMonth())
-            ->where('date', '<', $startOfMonth)
-            ->sum('amount') / 3;
-
-        // 3. Estimasi Pengeluaran Harian (Rata-rata 3 bulan terakhir)
-        $avgMonthlyExpense = Transaction::where('user_id', $userId)
-            ->whereHas('transactionType', fn ($query) => $query->where('code', 'expense'))
-            ->where('date', '>=', $now->copy()->subMonths(3)->startOfMonth())
-            ->where('date', '<', $startOfMonth)
-            ->sum('amount') / 3;
-
-        // 4. Sisa Hari & Pengeluaran yang Sudah Terjadi Bulan Ini
-        $daysInMonth = $now->daysInMonth;
-        $daysPassed = $now->day;
-        $daysRemaining = $daysInMonth - $daysPassed;
-
+        // 2. Pemasukan & pengeluaran aktual bulan ini (sudah terjadi, sudah masuk saldo)
         $actualIncomeThisMonth = Transaction::where('user_id', $userId)
-            ->whereHas('transactionType', fn ($query) => $query->where('code', 'income'))
-            ->whereBetween('date', [$startOfMonth, $endOfMonth])
+            ->whereHas('transactionType', fn ($q) => $q->where('code', 'income'))
+            ->whereBetween('date', [$startOfMonth->toDateString(), $endOfMonth->toDateString()])
             ->sum('amount');
 
         $actualExpenseThisMonth = Transaction::where('user_id', $userId)
-            ->whereHas('transactionType', fn ($query) => $query->where('code', 'expense'))
-            ->whereBetween('date', [$startOfMonth, $endOfMonth])
+            ->whereHas('transactionType', fn ($q) => $q->where('code', 'expense'))
+            ->whereBetween('date', [$startOfMonth->toDateString(), $endOfMonth->toDateString()])
             ->sum('amount');
 
-        // 5. Proyeksi Pengeluaran Sisa Bulan Ini (Berdasarkan rata-rata harian historis)
-        $avgDailyExpense = $avgMonthlyExpense / 30;
-        $predictedRemainingExpense = $avgDailyExpense * $daysRemaining;
+        // 3. Rata-rata historis 3 bulan terakhir (bulan penuh, bukan bulan berjalan)
+        $historicalStart = $now->copy()->subMonths(3)->startOfMonth()->toDateString();
+        $historicalEnd = $now->copy()->subMonths(1)->endOfMonth()->toDateString();
 
-        // 6. Kewajiban Rutin (Sisa Cicilan Utang yang jatuh tempo bulan ini)
-        // Asumsi sederhana: Menambahkan total cicilan utang aktif sebagai pengeluaran wajib
+        $historicalIncome = Transaction::where('user_id', $userId)
+            ->whereHas('transactionType', fn ($q) => $q->where('code', 'income'))
+            ->whereBetween('date', [$historicalStart, $historicalEnd])
+            ->sum('amount');
+
+        $historicalExpense = Transaction::where('user_id', $userId)
+            ->whereHas('transactionType', fn ($q) => $q->where('code', 'expense'))
+            ->whereBetween('date', [$historicalStart, $historicalEnd])
+            ->sum('amount');
+
+        $daysInMonth = $now->daysInMonth;
+        $daysPassed = $now->day;
+        $daysRemaining = max(0, $daysInMonth - $daysPassed);
+
+        // Rata-rata per bulan (dari 3 bulan historis)
+        // Jika tidak ada data historis, gunakan data bulan berjalan sebagai estimasi
+        $avgMonthlyIncome = $historicalIncome > 0
+            ? $historicalIncome / 3
+            : ($actualIncomeThisMonth / $daysPassed) * $daysInMonth;
+
+        $avgMonthlyExpense = $historicalExpense > 0
+            ? $historicalExpense / 3
+            : ($actualExpenseThisMonth / $daysPassed) * $daysInMonth;
+
+        // 5. Estimasi pemasukan & pengeluaran yang masih akan terjadi (sisa bulan)
+        $avgDailyIncome = $avgMonthlyIncome / $daysInMonth;
+        $avgDailyExpense = $avgMonthlyExpense / $daysInMonth;
+
+        $estimatedRemainingIncome = $avgDailyIncome * $daysRemaining;
+        $estimatedRemainingExpense = $avgDailyExpense * $daysRemaining;
+
+        // 6. Cicilan utang aktif sebagai tambahan pengeluaran wajib sisa bulan
+        // Hanya tambahkan jika belum mendekati akhir bulan (ada sisa hari)
         $monthlyDebtInstallments = Debt::where('user_id', $userId)
             ->where('status', 'active')
             ->sum('monthly_installment');
 
-        // 7. Kalkulasi Prediksi
-        // Prediksi Pemasukan = Aktual bulan ini + (Rata-rata Historis - Aktual) -> Jika aktual 0, pakai rata-rata. Jika ada aktual, anggap aktual adalah total bulan ini.
-        $predictedTotalIncome = max($actualIncomeThisMonth, $avgIncome);
+        // Proporsikan cicilan sesuai sisa hari (jika sudah hari terakhir, tidak ada lagi)
+        $remainingDebtInstallments = $daysRemaining > 0
+            ? $monthlyDebtInstallments * ($daysRemaining / $daysInMonth)
+            : 0;
 
-        // Prediksi Pengeluaran = Aktual bulan ini + Proyeksi sisa hari + Cicilan Utang
-        // (Mencegah double counting jika cicilan utang sudah dicatat manual di transaksi, kita asumsikan cicilan di tabel debt belum dibayar bulan ini)
-        $predictedTotalExpense = $actualExpenseThisMonth + $predictedRemainingExpense + $monthlyDebtInstallments;
+        // 7. Prediksi saldo akhir bulan
+        // Saldo saat ini sudah include semua transaksi yang terjadi.
+        // Tambahkan estimasi yang BELUM terjadi: pemasukan sisa - pengeluaran sisa - cicilan sisa.
+        $predictedEndBalance = $currentBalance
+            + $estimatedRemainingIncome
+            - $estimatedRemainingExpense
+            - $remainingDebtInstallments;
 
-        // Prediksi Saldo Akhir
-        $predictedEndBalance = $currentBalance + ($predictedTotalIncome - $actualIncomeThisMonth) - $predictedTotalExpense;
+        // Estimasi total pemasukan & pengeluaran bulan ini (aktual + sisa)
+        $predictedTotalIncome = $actualIncomeThisMonth + $estimatedRemainingIncome;
+        $predictedTotalExpense = $actualExpenseThisMonth + $estimatedRemainingExpense + $remainingDebtInstallments;
 
         return [
             'current_balance' => $currentBalance,
@@ -78,27 +102,29 @@ class PredictionService
             'predicted_expense' => $predictedTotalExpense,
             'predicted_end_balance' => $predictedEndBalance,
             'assumptions' => [
-                ['label' => 'Data historis', 'value' => 'Rata-rata 3 bulan terakhir', 'type' => 'text'],
-                ['label' => 'Rata-rata pengeluaran/bulan', 'value' => $avgMonthlyExpense, 'type' => 'currency'],
-                ['label' => 'Rata-rata pemasukan/bulan', 'value' => $avgIncome, 'type' => 'currency'],
-                ['label' => 'Sisa hari di bulan ini', 'value' => $daysRemaining.' Hari', 'type' => 'text'],
-                ['label' => 'Estimasi pengeluaran sisa hari', 'value' => $predictedRemainingExpense, 'type' => 'currency'],
-                ['label' => 'Total cicilan utang aktif', 'value' => $monthlyDebtInstallments, 'type' => 'currency'],
+                ['label' => 'Data historis',               'value' => 'Rata-rata 3 bulan terakhir',                        'type' => 'text'],
+                ['label' => 'Rata-rata pemasukan/bulan',   'value' => $avgMonthlyIncome,                                   'type' => 'currency'],
+                ['label' => 'Rata-rata pengeluaran/bulan', 'value' => $avgMonthlyExpense,                                  'type' => 'currency'],
+                ['label' => 'Sisa hari di bulan ini',      'value' => $daysRemaining.' Hari',                           'type' => 'text'],
+                ['label' => 'Estimasi pemasukan sisa',     'value' => $estimatedRemainingIncome,                           'type' => 'currency'],
+                ['label' => 'Estimasi pengeluaran sisa',   'value' => $estimatedRemainingExpense,                          'type' => 'currency'],
+                ['label' => 'Cicilan utang sisa bulan',    'value' => $remainingDebtInstallments,                          'type' => 'currency'],
             ],
-            'confidence_level' => $avgMonthlyExpense > 0 ? 85 : 50,
+            'confidence_level' => ($historicalIncome > 0 || $historicalExpense > 0) ? 85 : 50,
         ];
     }
 
     /**
-     * Simulasi Keuangan
+     * Simulasi Keuangan — menguji dampak perubahan skenario terhadap prediksi.
      */
     public function simulate(float $incomeChange, float $expenseChange, float $newPurchase): array
     {
         $basePrediction = $this->predictEndOfMonth();
 
-        $simulatedBalance = $basePrediction['current_balance']
-            + ($basePrediction['predicted_income'] + $incomeChange)
-            - ($basePrediction['predicted_expense'] + $expenseChange)
+        // Simulasi: ubah prediksi saldo akhir berdasarkan skenario tambahan
+        $simulatedBalance = $basePrediction['predicted_end_balance']
+            + $incomeChange
+            - $expenseChange
             - $newPurchase;
 
         return [

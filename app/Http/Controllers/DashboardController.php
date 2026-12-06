@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Debt;
 use App\Models\Saving;
 use App\Models\Transaction;
+use App\Services\FinancialInsightsService;
 use App\Services\PredictionService;
 use App\Services\TransactionCategorySummary;
 use Carbon\Carbon;
@@ -13,8 +14,11 @@ use Illuminate\Contracts\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(PredictionService $predictionService, TransactionCategorySummary $categorySummary): View
-    {
+    public function index(
+        PredictionService $predictionService,
+        TransactionCategorySummary $categorySummary,
+        FinancialInsightsService $insightsService,
+    ): View {
         $userId = auth()->id();
         $now = Carbon::now();
 
@@ -73,10 +77,15 @@ class DashboardController extends Controller
         // 3. Data Prediksi
         $prediction = $predictionService->predictEndOfMonth();
 
+        // 4. Smart Financial Insights + health score
+        $financialInsights = $insightsService->generate();
+        $healthScore = $insightsService->healthScore();
+
         return view('dashboard', compact(
             'totalBalance', 'incomeThisMonth', 'expenseThisMonth',
             'totalSavings', 'totalDebt', 'chartLabels', 'chartIncome', 'chartExpense',
-            'incomeCategoryStats', 'expenseCategoryStats', 'prediction'
+            'incomeCategoryStats', 'expenseCategoryStats', 'prediction',
+            'financialInsights', 'healthScore'
         ));
     }
 }
