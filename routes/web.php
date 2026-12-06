@@ -6,6 +6,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DebtController;
 use App\Http\Controllers\FinancialGoalController;
+use App\Http\Controllers\InsightsController;
 use App\Http\Controllers\PredictionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
@@ -51,6 +52,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Prediction Engine
     Route::get('predictions', [PredictionController::class, 'index'])->name('predictions.index');
     Route::post('predictions/simulate', [PredictionController::class, 'simulate'])->name('predictions.simulate');
+
+    // Smart Financial Insights
+    Route::get('insights', [InsightsController::class, 'index'])->name('insights.index');
 
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('reports/pdf', [ReportController::class, 'exportPdf'])->name('reports.pdf');

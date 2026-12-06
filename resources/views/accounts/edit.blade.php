@@ -50,7 +50,7 @@
 
                     <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
                         <p class="text-sm font-bold text-slate-700">Saldo saat ini</p>
-                        <p class="mt-2 text-xl font-extrabold text-emerald-700">Rp {{ number_format($account->current_balance, 0, ',', '.') }}</p>
+                        <p class="mt-2 text-xl font-extrabold text-emerald-700">@money($account->current_balance)</p>
                     </div>
 
                     <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">

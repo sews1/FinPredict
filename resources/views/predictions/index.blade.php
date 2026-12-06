@@ -32,22 +32,22 @@
                 <div class="relative mt-6 grid gap-3 sm:grid-cols-3">
                     <article class="rounded-xl border border-white/10 bg-white/10 p-4 backdrop-blur">
                         <p class="text-sm font-semibold text-indigo-100">Saldo saat ini</p>
-                        <p class="mt-2 text-xl font-extrabold tracking-tight sm:text-2xl">Rp {{ number_format($prediction['current_balance'], 0, ',', '.') }}</p>
+                        <p class="mt-2 text-xl font-extrabold tracking-tight sm:text-2xl">@money($prediction['current_balance'])</p>
                     </article>
                     <article class="rounded-xl border border-white/10 bg-white/10 p-4 backdrop-blur">
                         <p class="text-sm font-semibold text-indigo-100">Estimasi pemasukan</p>
-                        <p class="mt-2 text-xl font-extrabold tracking-tight text-emerald-300 sm:text-2xl">+ Rp {{ number_format($prediction['predicted_income'], 0, ',', '.') }}</p>
+                        <p class="mt-2 text-xl font-extrabold tracking-tight text-emerald-300 sm:text-2xl">+ @money($prediction['predicted_income'])</p>
                     </article>
                     <article class="rounded-xl border border-white/10 bg-white/10 p-4 backdrop-blur">
                         <p class="text-sm font-semibold text-indigo-100">Estimasi pengeluaran</p>
-                        <p class="mt-2 text-xl font-extrabold tracking-tight text-rose-200 sm:text-2xl">− Rp {{ number_format($prediction['predicted_expense'], 0, ',', '.') }}</p>
+                        <p class="mt-2 text-xl font-extrabold tracking-tight text-rose-200 sm:text-2xl">âˆ’ @money($prediction['predicted_expense'])</p>
                     </article>
                 </div>
 
                 <div class="relative mt-5 border-t border-white/15 pt-5">
                     <p class="text-sm font-semibold text-indigo-100">Prediksi saldo akhir bulan</p>
                     <p class="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl {{ $isNegativeBalance ? 'text-rose-200' : '' }}">
-                        Rp {{ number_format($prediction['predicted_end_balance'], 0, ',', '.') }}
+                        @money($prediction['predicted_end_balance'])
                     </p>
                 </div>
             </section>
@@ -74,7 +74,7 @@
                                     <dt class="text-sm text-slate-500">{{ $assumption['label'] }}</dt>
                                     <dd class="text-right text-sm font-bold text-slate-900">
                                         @if ($assumption['type'] === 'currency')
-                                            Rp {{ number_format($assumption['value'], 0, ',', '.') }}
+                                            @money($assumption['value'])
                                         @else
                                             {{ $assumption['value'] }}
                                         @endif
@@ -150,14 +150,14 @@
                             <p class="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">Hasil simulasi</p>
                             <h2 id="simulation-result-heading" class="mt-1 text-lg font-extrabold tracking-tight text-slate-900">Prediksi saldo setelah skenario</h2>
                             <p class="mt-2 text-3xl font-extrabold tracking-tight {{ $impact < 0 ? 'text-rose-600' : 'text-indigo-700' }}">
-                                Rp {{ number_format($simulation['simulated_end_balance'], 0, ',', '.') }}
+                                @money($simulation['simulated_end_balance'])
                             </p>
                         </div>
                         <div class="border-t border-slate-100 px-5 py-5 sm:border-l sm:border-t-0 sm:px-6">
                             @if ($impact < 0)
-                                <p class="max-w-xs text-sm font-bold text-rose-600">Saldo turun Rp {{ number_format(abs($impact), 0, ',', '.') }} dibanding prediksi awal.</p>
+                                <p class="max-w-xs text-sm font-bold text-rose-600">Saldo turun @money(abs($impact)) dibanding prediksi awal.</p>
                             @elseif ($impact > 0)
-                                <p class="max-w-xs text-sm font-bold text-emerald-700">Saldo meningkat Rp {{ number_format($impact, 0, ',', '.') }} dibanding prediksi awal.</p>
+                                <p class="max-w-xs text-sm font-bold text-emerald-700">Saldo meningkat @money($impact) dibanding prediksi awal.</p>
                             @else
                                 <p class="max-w-xs text-sm font-bold text-slate-600">Tidak ada perubahan terhadap prediksi awal.</p>
                             @endif

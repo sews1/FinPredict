@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Http\Controllers;
 
-use App\Models\Saving;
 use App\Models\Account;
+use App\Models\Saving;
 use App\Services\SavingsService;
 use Illuminate\Http\Request;
 
@@ -33,6 +34,42 @@ class SavingsController extends Controller
         Saving::create($validated);
 
         return redirect()->route('savings.index')->with('success', 'Pos Tabungan berhasil dibuat.');
+    }
+
+    public function edit(Saving $saving)
+    {
+        $this->authorizeSaving($saving);
+
+        return view('savings.edit', compact('saving'));
+    }
+
+    public function update(Request $request, Saving $saving)
+    {
+        $this->authorizeSaving($saving);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'type' => 'required|in:emergency,goal,short_term,long_term,investment',
+            'target_amount' => 'nullable|numeric|min:1',
+        ]);
+
+        $saving->update($validated);
+
+        return redirect()->route('savings.index')->with('success', 'Pos tabungan berhasil diperbarui.');
+    }
+
+    public function destroy(Saving $saving)
+    {
+        $this->authorizeSaving($saving);
+
+        $saving->delete();
+
+        return redirect()->route('savings.index')->with('success', 'Pos tabungan berhasil dihapus. Setoran yang sudah tercatat tetap tersimpan di riwayat transaksi.');
+    }
+
+    private function authorizeSaving(Saving $saving): void
+    {
+        abort_if($saving->user_id !== auth()->id(), 404);
     }
 
     public function deposit(Request $request, SavingsService $service)

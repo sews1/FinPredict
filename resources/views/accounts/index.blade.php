@@ -45,7 +45,7 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="relative mt-5 text-2xl font-extrabold tracking-tight sm:text-3xl">Rp {{ number_format($accounts->sum('current_balance'), 0, ',', '.') }}</p>
+                    <p class="relative mt-5 text-2xl font-extrabold tracking-tight sm:text-3xl">@money($accounts->sum('current_balance'))</p>
                 </article>
 
                 <article class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
@@ -87,7 +87,7 @@
                                 </span>
                             </div>
                             <div class="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                                <p class="text-sm font-extrabold text-emerald-700">Rp {{ number_format($account->current_balance, 0, ',', '.') }}</p>
+                                <p class="text-sm font-extrabold text-emerald-700">@money($account->current_balance)</p>
                                 <div class="flex shrink-0 items-center gap-2">
                                     <a href="{{ route('accounts.edit', $account) }}" class="js-confirm-edit inline-flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-indigo-600 transition hover:border-indigo-200 hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" data-confirm-title="Ubah rekening?" data-confirm-message="Anda akan membuka formulir untuk mengubah {{ $account->name }}." aria-label="Ubah rekening {{ $account->name }}" title="Ubah rekening">
                                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
@@ -144,7 +144,7 @@
                                         </span>
                                     </td>
                                     <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-extrabold text-emerald-700">
-                                        Rp {{ number_format($account->current_balance, 0, ',', '.') }}
+                                        @money($account->current_balance)
                                     </td>
                                     <td class="whitespace-nowrap px-6 py-4">
                                         <div class="flex items-center justify-end gap-2">

@@ -73,7 +73,7 @@
                                     <option value="">Pilih rekening</option>
                                     @foreach ($accounts as $account)
                                         <option value="{{ $account->id }}" @selected(old('account_id', $transaction->account_id) == $account->id)>
-                                            {{ $account->name }} (Rp {{ number_format($account->current_balance, 0, ',', '.') }})
+                                            {{ $account->name }} (@money($account->current_balance))
                                         </option>
                                     @endforeach
                                 </select>

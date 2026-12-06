@@ -30,7 +30,7 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="relative mt-5 text-2xl font-extrabold tracking-tight sm:text-3xl">Rp {{ number_format($totalBalance, 0, ',', '.') }}</p>
+                    <p class="relative mt-5 text-2xl font-extrabold tracking-tight sm:text-3xl">@money($totalBalance)</p>
                     <p class="relative mt-1 text-xs font-medium text-indigo-100">Dari seluruh rekening aktif</p>
                 </article>
 
@@ -43,7 +43,7 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="mt-5 text-2xl font-extrabold tracking-tight text-emerald-700 sm:text-3xl">Rp {{ number_format($incomeThisMonth, 0, ',', '.') }}</p>
+                    <p class="mt-5 text-2xl font-extrabold tracking-tight text-emerald-700 sm:text-3xl">@money($incomeThisMonth)</p>
                     <p class="mt-1 text-xs font-medium text-slate-400">Akumulasi pemasukan tercatat</p>
                 </article>
 
@@ -56,7 +56,7 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="mt-5 text-2xl font-extrabold tracking-tight text-rose-600 sm:text-3xl">Rp {{ number_format($expenseThisMonth, 0, ',', '.') }}</p>
+                    <p class="mt-5 text-2xl font-extrabold tracking-tight text-rose-600 sm:text-3xl">@money($expenseThisMonth)</p>
                     <p class="mt-1 text-xs font-medium text-slate-400">Akumulasi pengeluaran tercatat</p>
                 </article>
 
@@ -70,7 +70,7 @@
                         </span>
                     </div>
                     <p class="mt-5 text-2xl font-extrabold tracking-tight sm:text-3xl {{ $prediction['predicted_end_balance'] < 0 ? 'text-rose-600' : 'text-slate-900' }}">
-                        Rp {{ number_format($prediction['predicted_end_balance'], 0, ',', '.') }}
+                        @money($prediction['predicted_end_balance'])
                     </p>
                     <a href="{{ route('predictions.index') }}" class="mt-1 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 transition hover:text-indigo-800">
                         Lihat rincian prediksi
@@ -79,6 +79,50 @@
                         </svg>
                     </a>
                 </article>
+            </section>
+
+            <section aria-labelledby="insights-heading">
+                <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">AI Insights</p>
+                        <h2 id="insights-heading" class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">Smart Financial Insights</h2>
+                        <p class="mt-1 text-sm text-slate-500">Pola keuangan yang terdeteksi otomatis dari data transaksi Anda.</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        @php
+                            $scoreColorDb = $healthScore >= 80 ? 'text-emerald-600' : ($healthScore >= 60 ? 'text-blue-600' : ($healthScore >= 40 ? 'text-amber-600' : 'text-rose-600'));
+                            $scoreBgDb    = $healthScore >= 80 ? 'bg-emerald-50 border-emerald-200' : ($healthScore >= 60 ? 'bg-blue-50 border-blue-200' : ($healthScore >= 40 ? 'bg-amber-50 border-amber-200' : 'bg-rose-50 border-rose-200'));
+                        @endphp
+                        <div class="flex items-center gap-2 rounded-xl border {{ $scoreBgDb }} px-3 py-1.5">
+                            <span class="text-lg font-extrabold {{ $scoreColorDb }}">{{ $healthScore }}</span>
+                            <span class="text-xs font-semibold text-slate-500">skor kesehatan</span>
+                        </div>
+                        <a href="{{ route('insights.index') }}" class="inline-flex w-fit items-center gap-2 text-sm font-bold text-indigo-600 transition hover:text-indigo-800">
+                            Lihat semua
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                @if ($financialInsights->isNotEmpty())
+                    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        @foreach ($financialInsights->take(4) as $insight)
+                            @include('insights._card', ['insight' => $insight])
+                        @endforeach
+                    </div>
+                @else
+                    <div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+                        <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-400">
+                            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                <path d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
+                            </svg>
+                        </span>
+                        <p class="mt-4 text-sm font-bold text-slate-700">Keuangan Anda terlihat sehat!</p>
+                        <p class="mt-1.5 max-w-xs text-xs text-slate-500">Tidak ada pola yang perlu diwaspadai saat ini. Terus catat transaksi agar analisis makin akurat.</p>
+                    </div>
+                @endif
             </section>
 
             <div class="grid gap-6 lg:grid-cols-3">
@@ -102,7 +146,7 @@
                     <article class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                         <div>
                             <p class="text-sm font-semibold text-slate-500">Total tabungan</p>
-                            <p class="mt-2 text-xl font-extrabold tracking-tight text-slate-900">Rp {{ number_format($totalSavings, 0, ',', '.') }}</p>
+                            <p class="mt-2 text-xl font-extrabold tracking-tight text-slate-900">@money($totalSavings)</p>
                             <p class="mt-1 text-xs text-slate-400">Dana yang terkumpul</p>
                         </div>
                         <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
@@ -115,7 +159,7 @@
                     <article class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                         <div>
                             <p class="text-sm font-semibold text-slate-500">Sisa utang aktif</p>
-                            <p class="mt-2 text-xl font-extrabold tracking-tight text-rose-600">Rp {{ number_format($totalDebt, 0, ',', '.') }}</p>
+                            <p class="mt-2 text-xl font-extrabold tracking-tight text-rose-600">@money($totalDebt)</p>
                             <p class="mt-1 text-xs text-slate-400">Total kewajiban tersisa</p>
                         </div>
                         <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
@@ -181,7 +225,7 @@
                                             <p class="mt-1 text-xs text-slate-500">{{ $stat->transaction_count }} transaksi</p>
                                         </div>
                                         <p class="shrink-0 text-right text-sm font-extrabold {{ $group['type'] === 'income' ? 'text-emerald-700' : 'text-rose-600' }}">
-                                            Rp {{ number_format($stat->total_amount, 0, ',', '.') }}
+                                            @money($stat->total_amount)
                                         </p>
                                     </div>
                                 @empty

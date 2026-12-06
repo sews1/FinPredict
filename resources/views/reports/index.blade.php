@@ -22,7 +22,7 @@
                     <div>
                         <h2 id="report-filter-heading" class="text-lg font-extrabold tracking-tight text-slate-900">Periode laporan</h2>
                         <p class="mt-1 text-sm text-slate-500">
-                            {{ \Carbon\Carbon::parse($startDate)->translatedFormat('d M Y') }} – {{ \Carbon\Carbon::parse($endDate)->translatedFormat('d M Y') }}
+                            {{ \Carbon\Carbon::parse($startDate)->translatedFormat('d M Y') }} â€“ {{ \Carbon\Carbon::parse($endDate)->translatedFormat('d M Y') }}
                         </p>
                     </div>
                 </div>
@@ -56,7 +56,7 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="mt-5 text-2xl font-extrabold tracking-tight text-emerald-700">Rp {{ number_format($totalIncome, 0, ',', '.') }}</p>
+                    <p class="mt-5 text-2xl font-extrabold tracking-tight text-emerald-700">@money($totalIncome)</p>
                 </article>
 
                 <article class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
@@ -68,7 +68,7 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="mt-5 text-2xl font-extrabold tracking-tight text-rose-600">Rp {{ number_format($totalExpense, 0, ',', '.') }}</p>
+                    <p class="mt-5 text-2xl font-extrabold tracking-tight text-rose-600">@money($totalExpense)</p>
                 </article>
 
                 <article class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 p-5 text-white shadow-lg shadow-indigo-900/10">
@@ -81,7 +81,7 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="relative mt-5 text-2xl font-extrabold tracking-tight">Rp {{ number_format($totalIncome - $totalExpense, 0, ',', '.') }}</p>
+                    <p class="relative mt-5 text-2xl font-extrabold tracking-tight">@money($totalIncome - $totalExpense)</p>
                 </article>
             </section>
 
@@ -108,7 +108,7 @@
                                     <p class="mt-1 text-xs text-slate-500">{{ $stat->transaction_count }} transaksi</p>
                                 </div>
                                 <p class="shrink-0 text-right text-sm font-extrabold {{ $isIncome ? 'text-emerald-700' : 'text-rose-600' }}">
-                                    Rp {{ number_format($stat->total_amount, 0, ',', '.') }}
+                                    @money($stat->total_amount)
                                 </p>
                             </div>
                         </article>
@@ -139,10 +139,10 @@
                                         {{ $trx->transactionType->name }}
                                     </span>
                                     <p class="mt-2 truncate text-sm font-bold text-slate-900">{{ $trx->description ?: 'Transaksi' }}</p>
-                                    <p class="mt-1 text-xs text-slate-500">{{ \Carbon\Carbon::parse($trx->date)->format('d M Y') }} <span class="px-1 text-slate-300">•</span> {{ $trx->category->name ?? 'Tanpa kategori' }}</p>
+                                    <p class="mt-1 text-xs text-slate-500">{{ \Carbon\Carbon::parse($trx->date)->format('d M Y') }} <span class="px-1 text-slate-300">â€¢</span> {{ $trx->category->name ?? 'Tanpa kategori' }}</p>
                                 </div>
                                 <p class="shrink-0 text-right text-sm font-extrabold {{ $isIncome ? 'text-emerald-700' : 'text-rose-600' }}">
-                                    {{ $isIncome ? '+' : '−' }} Rp {{ number_format($trx->amount, 0, ',', '.') }}
+                                    {{ $isIncome ? '+' : 'âˆ’' }} @money($trx->amount)
                                 </p>
                             </div>
                             <p class="mt-3 border-t border-slate-100 pt-3 text-xs font-medium text-slate-500">{{ $trx->account->name ?? '-' }}</p>
@@ -180,7 +180,7 @@
                                     <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-600">{{ $trx->category->name ?? 'Tanpa kategori' }}</td>
                                     <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-600">{{ $trx->account->name ?? '-' }}</td>
                                     <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-extrabold {{ $isIncome ? 'text-emerald-700' : 'text-rose-600' }}">
-                                        {{ $isIncome ? '+' : '−' }} Rp {{ number_format($trx->amount, 0, ',', '.') }}
+                                        {{ $isIncome ? '+' : 'âˆ’' }} @money($trx->amount)
                                     </td>
                                 </tr>
                             @empty

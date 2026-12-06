@@ -15,6 +15,8 @@ use RuntimeException;
 
 class AiFinancialConsultant
 {
+    public function __construct(private readonly FinancialInsightsService $insightsService) {}
+
     public function ask(User $user, string $message): AiChatMessage
     {
         $apiKey = config('services.openrouter.key');
@@ -92,6 +94,9 @@ PROMPT
 
     private function buildFinancialContext(User $user): string
     {
+        // Pola keuangan terdeteksi otomatis untuk konteks AI.
+        $detectedInsights = $this->insightsService->generate($user);
+        $healthScore = $this->insightsService->healthScore($user);
         $accounts = Account::where('user_id', $user->id)
             ->where('is_active', true)
             ->get(['name', 'bank_name', 'current_balance']);
@@ -124,6 +129,12 @@ PROMPT
 
         return json_encode([
             'currency' => 'IDR',
+            'health_score' => $healthScore,
+            'detected_patterns' => $detectedInsights->map(fn ($i) => [
+                'severity' => $i['type'],
+                'title' => $i['title'],
+                'message' => $i['message'],
+            ])->values(),
             'accounts' => $accounts->map(fn (Account $account) => [
                 'name' => $account->name,
                 'bank' => $account->bank_name,
@@ -142,13 +153,5 @@ PROMPT
             'debts' => $debts,
             'wishlists' => $wishlists,
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    }
-
-    /**
-     * Create a new class instance.
-     */
-    public function __construct()
-    {
-        //
     }
 }

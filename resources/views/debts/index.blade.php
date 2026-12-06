@@ -53,7 +53,7 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="relative mt-5 text-2xl font-extrabold tracking-tight">Rp {{ number_format($totalRemaining, 0, ',', '.') }}</p>
+                    <p class="relative mt-5 text-2xl font-extrabold tracking-tight">@money($totalRemaining)</p>
                 </article>
 
                 <article class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
@@ -66,7 +66,7 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="mt-5 text-2xl font-extrabold tracking-tight text-slate-900">Rp {{ number_format($monthlyInstallment, 0, ',', '.') }}</p>
+                    <p class="mt-5 text-2xl font-extrabold tracking-tight text-slate-900">@money($monthlyInstallment)</p>
                 </article>
 
                 <article class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
@@ -120,16 +120,32 @@
                                             </span>
                                         </div>
                                     </div>
+                                    <div class="flex shrink-0 items-center gap-2">
+                                        <a href="{{ route('debts.edit', $debt) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-indigo-100 bg-indigo-50 text-indigo-600 transition hover:border-indigo-200 hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" aria-label="Ubah {{ $debt->name }}" title="Ubah utang">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                                <path d="m15.25 5.25 3.5 3.5M4.5 19.5l4.25-.9L19 8.35a2.47 2.47 0 0 0-3.5-3.5L5.25 15.1l-.75 4.4Z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+                                            </svg>
+                                        </a>
+                                        <form action="{{ route('debts.destroy', $debt) }}" method="POST" class="js-confirm-delete" data-confirm-title="Hapus data utang?" data-confirm-message="Data utang {{ $debt->name }} akan dihapus. Pembayaran yang sudah tercatat tetap tersimpan di riwayat transaksi.">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" aria-label="Hapus {{ $debt->name }}" title="Hapus utang" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-rose-100 bg-rose-50 text-rose-600 transition hover:border-rose-200 hover:bg-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2">
+                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                                    <path d="M4.75 7.25h14.5m-9.5 0V5.5A1.75 1.75 0 0 1 11.5 3.75h1A1.75 1.75 0 0 1 14.25 5.5v1.75m-7.5 0 .65 12a1.75 1.75 0 0 0 1.75 1.65h5.7a1.75 1.75 0 0 0 1.75-1.65l.65-12M10 10.75v6m4-6v6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" />
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </div>
 
                                 <div class="mt-5 grid grid-cols-2 gap-4">
                                     <div>
                                         <p class="text-xs font-semibold text-slate-500">Sisa utang</p>
-                                        <p class="mt-1 text-xl font-extrabold tracking-tight text-rose-600">Rp {{ number_format($debt->remaining_amount, 0, ',', '.') }}</p>
+                                        <p class="mt-1 text-xl font-extrabold tracking-tight text-rose-600">@money($debt->remaining_amount)</p>
                                     </div>
                                     <div class="text-right">
                                         <p class="text-xs font-semibold text-slate-500">Cicilan/bulan</p>
-                                        <p class="mt-1 text-sm font-extrabold text-slate-900">Rp {{ number_format($debt->monthly_installment, 0, ',', '.') }}</p>
+                                        <p class="mt-1 text-sm font-extrabold text-slate-900">@money($debt->monthly_installment)</p>
                                     </div>
                                 </div>
 
@@ -144,7 +160,7 @@
                                 </div>
 
                                 <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
-                                    <span>Total awal: <strong class="text-slate-700">Rp {{ number_format($debt->initial_amount, 0, ',', '.') }}</strong></span>
+                                    <span>Total awal: <strong class="text-slate-700">@money($debt->initial_amount)</strong></span>
                                     <span>Jatuh tempo: <strong class="text-slate-700">{{ $debt->due_date->translatedFormat('d M Y') }}</strong></span>
                                     @if (! $isPaid)
                                         <span class="{{ $daysRemaining < 0 ? 'font-bold text-rose-600' : 'text-slate-400' }}">
@@ -164,7 +180,7 @@
                                         <select id="account_id_{{ $debt->id }}" name="account_id" class="mt-2 block w-full rounded-xl border-slate-300 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
                                             <option value="">Pilih rekening</option>
                                             @foreach ($accounts as $account)
-                                                <option value="{{ $account->id }}">{{ $account->name }} — Rp {{ number_format($account->current_balance, 0, ',', '.') }}</option>
+                                                <option value="{{ $account->id }}">{{ $account->name }} â€” Rp {{ number_format($account->current_balance, 0, ',', '.') }}</option>
                                             @endforeach
                                         </select>
                                     </div>

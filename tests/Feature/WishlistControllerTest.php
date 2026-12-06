@@ -49,14 +49,13 @@ class WishlistControllerTest extends TestCase
 
         $response->assertRedirect(route('wishlists.index'))
             ->assertSessionHas('success', 'Wishlist berhasil diperbarui.');
-        $this->assertDatabaseHas('wishlists', [
-            'id' => $wishlist->id,
-            'name' => 'Updated phone',
-            'estimated_price' => '2500000.00',
-            'priority' => 'high',
-            'need_level' => 'need',
-            'target_date' => '2027-01-15',
-        ]);
+
+        $wishlist->refresh();
+        $this->assertSame('Updated phone', $wishlist->name);
+        $this->assertEquals(2500000.0, (float) $wishlist->estimated_price);
+        $this->assertSame('high', $wishlist->priority);
+        $this->assertSame('need', $wishlist->need_level);
+        $this->assertSame('2027-01-15', $wishlist->target_date->format('Y-m-d'));
     }
 
     public function test_another_user_cannot_update_a_wishlist(): void

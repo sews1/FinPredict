@@ -41,7 +41,7 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="relative mt-5 text-2xl font-extrabold tracking-tight">Rp {{ number_format($totalBalance, 0, ',', '.') }}</p>
+                    <p class="relative mt-5 text-2xl font-extrabold tracking-tight">@money($totalBalance)</p>
                 </article>
 
                 <article class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
@@ -123,7 +123,7 @@
 
                                 <div class="mt-5">
                                     <p class="text-xs font-semibold text-slate-500">Estimasi harga</p>
-                                    <p class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">Rp {{ number_format($item->estimated_price, 0, ',', '.') }}</p>
+                                    <p class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">@money($item->estimated_price)</p>
                                 </div>
 
                                 <div class="mt-4 flex flex-wrap items-center gap-2">
@@ -153,7 +153,7 @@
                                         @if ($isAffordable)
                                             <strong>Aman dibeli.</strong> Saldo Anda mencukupi.
                                         @else
-                                            <strong>Belum cukup.</strong> Kurang Rp {{ number_format($item->estimated_price - $totalBalance, 0, ',', '.') }}.
+                                            <strong>Belum cukup.</strong> Kurang @money($item->estimated_price - $totalBalance).
                                         @endif
                                     </span>
                                 </div>
